@@ -1,18 +1,17 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.0.0-beta.4:1',
+  version: '2.0.0-beta.4:2',
   releaseNotes: {
-    en_US:
-      "Update Bitcoin first: Jam V2 can now read only Bitcoin's RPC credential, not its data directory or wallets. Requires StartOS 0.4.2 or later.",
+    en_US: 'Fixed a hang that could keep Jam V2 from starting or stopping.',
     es_ES:
-      'Actualiza Bitcoin primero: Jam V2 ahora solo puede leer la credencial RPC de Bitcoin, no su directorio de datos ni sus billeteras. Requiere StartOS 0.4.2 o posterior.',
+      'Se corrigió un bloqueo que podía impedir el inicio o la detención de Jam V2.',
     de_DE:
-      'Aktualisiere zuerst Bitcoin: Jam V2 kann jetzt nur noch die RPC-Zugangsdaten von Bitcoin lesen, nicht sein Datenverzeichnis oder seine Wallets. Erfordert StartOS 0.4.2 oder neuer.',
+      'Behebt einen Fehler, durch den Jam V2 beim Starten oder Stoppen hängen bleiben konnte.',
     pl_PL:
-      'Najpierw zaktualizuj Bitcoin: Jam V2 może teraz odczytać tylko poświadczenie RPC Bitcoina, a nie jego katalog danych ani portfele. Wymaga StartOS 0.4.2 lub nowszego.',
+      'Naprawiono błąd, który mógł powodować zawieszanie się Jam V2 podczas uruchamiania lub zatrzymywania.',
     fr_FR:
-      "Mettez d'abord Bitcoin à jour : Jam V2 ne peut désormais lire que l'identifiant RPC de Bitcoin, et non son répertoire de données ni ses portefeuilles. Nécessite StartOS 0.4.2 ou une version ultérieure.",
+      'Correction d’un blocage qui pouvait empêcher le démarrage ou l’arrêt de Jam V2.',
   },
   migrations: {
     up: async ({ effects }) => {},

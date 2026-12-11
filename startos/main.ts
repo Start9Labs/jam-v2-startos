@@ -40,13 +40,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
     { imageId: 'jam' },
     sdk.Mounts.of()
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: './data',
         mountpoint: dataDir,
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'tor',
+        volume: sdk.volumes.tor,
         subpath: null,
         mountpoint: torDir,
         readonly: false,
