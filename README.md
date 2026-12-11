@@ -35,7 +35,7 @@
 
 ## Image and Container Runtime
 
-The upstream standalone image is used unmodified, run as the container's init process because it supervises several processes of its own.
+The package uses the upstream standalone image and runs its entrypoint as the container's init process.
 
 | Property      | Value                                                    |
 | ------------- | -------------------------------------------------------- |
@@ -45,6 +45,8 @@ The upstream standalone image is used unmodified, run as the container's init pr
 | Subcontainer  | `jam-sub` — the `jam` daemon, and the one to `attach` to |
 
 Inside that one container the image runs nginx serving the web UI, the JoinMarket wallet daemon behind it, and **its own Tor daemon** — Jam speaks to the JoinMarket peer network over Tor, and does not use the StartOS Tor service.
+
+On shutdown, s6 gives the orderbook watcher five seconds after SIGTERM before killing it. The watcher can wait on Tor connections and holds no wallet state. The package does not shorten the shutdown grace period for the wallet daemon or other processes.
 
 ## Volume and Data Layout
 
@@ -78,7 +80,7 @@ One model, holding one value.
 | `BITCOIN__RPC_COOKIE_FILE` | The cookie path inside the read-only mount           |
 | `WAIT_FOR_BITCOIND`        | `false` — an override, see below                     |
 
-`WAIT_FOR_BITCOIND` is the one departure from how the image would behave on its own. Left at its default, the entrypoint blocks until Bitcoin is reachable and synced — during which nothing binds a port at all, so the web UI is simply unreachable with no explanation. Switching it off lets the UI come up and report the wait through the declared dependency check instead.
+The package sets `WAIT_FOR_BITCOIND` to `false`. At the image default, the entrypoint blocks until Bitcoin is reachable and synced, leaving the web UI unreachable. The override lets the UI come up and report the wait through the dependency health check.
 
 The address is omitted rather than faked while Bitcoin is absent, and the package restarts when Bitcoin writes a **replacement** RPC cookie — but not when the cookie merely disappears, since that means Bitcoin is down. JoinMarket reads the cookie once, when it builds its settings, so a rotation has to restart it.
 

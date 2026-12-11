@@ -71,6 +71,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
     )
     .const(effects)
 
+  // Only the orderbook watcher gets this deadline; it holds no wallet state.
+  await jamSub.writeFile(
+    '/etc/s6-overlay/s6-rc.d/obwatcher/timeout-kill',
+    '5000\n',
+  )
+
   return sdk.Daemons.of(effects)
     .addDaemon('jam', {
       subcontainer: jamSub,
