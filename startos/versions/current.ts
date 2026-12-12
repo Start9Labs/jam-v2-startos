@@ -1,17 +1,13 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.0.0-beta.4:2',
+  version: '2.0.0-beta.4:3',
   releaseNotes: {
-    en_US: 'Fixed a hang that could keep Jam V2 from starting or stopping.',
-    es_ES:
-      'Se corrigió un bloqueo que podía impedir el inicio o la detención de Jam V2.',
-    de_DE:
-      'Behebt einen Fehler, durch den Jam V2 beim Starten oder Stoppen hängen bleiben konnte.',
-    pl_PL:
-      'Naprawiono błąd, który mógł powodować zawieszanie się Jam V2 podczas uruchamiania lub zatrzymywania.',
-    fr_FR:
-      'Correction d’un blocage qui pouvait empêcher le démarrage ou l’arrêt de Jam V2.',
+    en_US: 'Jam V2 now stops in seconds.',
+    es_ES: 'Jam V2 ahora se detiene en segundos.',
+    de_DE: 'Jam V2 stoppt jetzt innerhalb von Sekunden.',
+    pl_PL: 'Jam V2 zatrzymuje się teraz w kilka sekund.',
+    fr_FR: 'Jam V2 s’arrête désormais en quelques secondes.',
   },
   migrations: {
     up: async ({ effects }) => {},
