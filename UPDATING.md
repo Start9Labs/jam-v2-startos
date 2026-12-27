@@ -37,3 +37,4 @@ Every published `jam-standalone-ng` tag so far is a Jam beta. Shipping one is a 
 
 - Re-read `standalone-ng/jam-ng-entrypoint.sh` in `jam-docker` for changes to the environment variables this package sets (`APP_USER`, `APP_PASSWORD`, `BITCOIN__RPC_*`, `WAIT_FOR_BITCOIND`).
 - Check the joinmarket-ng changelog for new Bitcoin Core requirements, and raise the dependency range in `startos/dependencies.ts` if they changed.
+- Check that `PoDLEManager` (`taker.podle_manager`) still validates a history when constructed, that `create_private_file_exclusive` (`jmcore.secure_files`) still refuses an existing path, and that `get_used_commitments_path` (`jmcore.paths`) is still where the history lives. Restore Commitment History imports all three.
