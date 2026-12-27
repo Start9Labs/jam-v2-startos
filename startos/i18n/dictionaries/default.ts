@@ -26,6 +26,25 @@ const dict = {
   Password: 16,
   'This replaces your Jam password with a new random one. The current password stops working, and Jam restarts if it is running.': 20,
 
+  // actions/initCommitmentHistory.ts
+  'Initialize Commitment History': 21,
+  'Create the empty commitment history JoinMarket requires before a wallet can send a CoinJoin': 22,
+  'Even a failed CoinJoin can use a commitment. If any wallet has tried to send one, use Restore Commitment History instead. Starting empty can link CoinJoin attempts.': 23,
+  'The commitment history already exists': 24,
+  'An empty commitment history was created.': 25,
+  'Create or recover a wallet in Jam before initializing commitment history.': 26,
+  'I confirm that no wallet that will use this history has ever tried to send a CoinJoin.': 27,
+
+  // actions/restoreCommitmentHistory.ts
+  'Restore Commitment History': 28,
+  'Upload the commitments.json from the Jam or JoinMarket where your wallet sent CoinJoins, so it can keep sending them here': 29,
+  'Commitment History File': 30,
+  'The Instructions show how to copy this file from the old Jam.': 31,
+  'I confirm this is the latest trusted history for these wallets, copied after stopping the old service. I will not send CoinJoins with them on the old service again.': 32,
+  'An attempt missing from this history could be linked to a new one. JoinMarket checks the file format, not which wallets it belongs to.': 33,
+  'That file is not a commitment history JoinMarket can use. Upload the commitments.json itself, unmodified.': 34,
+  'Your commitment history was restored. Import your wallet in Jam if you have not already.': 35,
+
   // dependencies.ts
   'Jam requires an archival Bitcoin node with its wallet enabled': 18,
 } as const

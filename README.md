@@ -63,11 +63,10 @@ Only Bitcoin's `public` volume is mounted, **read-only** at `/mnt/bitcoind`, whi
 
 ## File Models
 
-One model, holding one value.
-
-| File         | Format | Modelled                | Written by              |
-| ------------ | ------ | ----------------------- | ----------------------- |
-| `store.json` | JSON   | Yes — `FileHelper.json` | The Set Password action |
+| File                            | Package use                       | Written by              |
+| ------------------------------- | --------------------------------- | ----------------------- |
+| `store.json`                    | Stores the web interface password | The Set Password action |
+| `data/cmtdata/commitments.json` | Watches for presence only         | JoinMarket              |
 
 `appPassword` is the credential for Jam's basic auth. The username is fixed at `jam`; only the password is generated, and nothing but the action writes it.
 
@@ -115,11 +114,11 @@ Once that is done, two waits remain, neither of which is a fault:
 - **Bitcoin's sync**, reported through the dependency check rather than by a stalled service.
 - **JoinMarket's own startup**, which the second health check reports separately from the web UI's.
 
-Wallet creation happens inside Jam, after logging in with the username `jam` and the generated password.
+Create or recover a wallet inside Jam after logging in with the username `jam` and the generated password. Missing commitment history does not block startup or wallet recovery.
 
 ## Actions
 
-One action, which renames itself to match what running it will do.
+Three actions. The first renames itself to match what running it will do.
 
 ### Create / Reset Password
 
@@ -132,6 +131,31 @@ Generates the password for Jam's basic auth. It is "Create Password" until one e
 - **Outputs:** the fixed username and the new password, masked and copyable. It is not recoverable afterwards.
 
 This is the login for the Jam interface, not for a JoinMarket wallet — wallet passwords are set inside Jam and are not managed here.
+
+### Initialize Commitment History
+
+Creates `cmtdata/commitments.json`, JoinMarket's record of the commitments its CoinJoin attempts have used. JoinMarket refuses to send a CoinJoin or run a scheduled sweep if the history is missing or damaged. It only creates the file automatically when generating the first wallet in a data directory without earlier wallet, transaction, or commitment data.
+
+Initialize an empty file only if none of the wallets that will use it has ever tried to send a CoinJoin. Even a failed attempt can have used a commitment. For a previously used wallet, use [Restore Commitment History](#restore-commitment-history) instead. Recovery from seed alone cannot reconstruct it. See [JoinMarket's commitment-history recovery guidance](https://github.com/joinmarket-ng/joinmarket-ng/blob/0.45.0/taker/README.md#commitment-history-and-recovery).
+
+- **Precondition:** at least one wallet already exists in Jam and the history file is missing.
+- **What it changes:** runs `jm-taker init-commitment-history` against the data directory, in a temporary container. Jam does not restart.
+- **Cost:** seconds.
+- **Confirmation:** required by the action's input validation. Starting empty after previous use can link CoinJoin attempts.
+- **Repeat safety:** the action is disabled when the file exists, even if it is empty. The command never replaces an existing file.
+- **Outputs:** a confirmation message.
+
+Earning, receiving and direct sends do not read the history and work without it.
+
+### Restore Commitment History
+
+Installs an uploaded `commitments.json` as the history, for a wallet that sent CoinJoins from the old Jam or another JoinMarket. The old JoinMarket and JoinMarket NG share the file format.
+
+- **Input:** up to 16 MiB, with acknowledgement that the file is the latest trusted history for the wallets being restored and was copied while the old service was stopped. The format does not identify those wallets.
+- **Precondition:** no history file exists. Restore before generating a wallet in Jam; the action cannot replace the history JoinMarket creates for it.
+- **What it changes:** each upload is staged separately in `restore/` on the `main` volume. The action validates and installs the same bytes, then removes its own upload. A later form open removes abandoned uploads older than a day. Jam does not restart.
+- **Rejects:** invalid history, including a zero-byte file or a history marked `generated_wallets_only`. Use a complete backup with its wallet authorization records for a generated-only history.
+- **Repeat safety:** disabled when the file exists, and it never replaces one.
 
 ## Tasks
 
@@ -157,11 +181,11 @@ Two checks, and the second exists because the first cannot be trusted alone.
 
 ## Backups and Restore
 
-The `main` volume is copied wholesale — `sdk.Backups.ofVolumes('main')`. No dump step and nothing excluded.
+The package backs up `main` except for pending history uploads. No dump step.
 
-- **Included:** JoinMarket's wallets and state, and `store.json` with the login password.
-- **Excluded:** the `tor` volume, which holds only the bundled Tor daemon's consensus cache and is rebuilt on its own.
-- **Restore:** complete. The password comes back with the backup, so no task is raised. Bitcoin must be present, archival, and synced with its wallet enabled before Jam is usable again.
+- **Included:** JoinMarket's wallets and state, including `cmtdata/commitments.json` and `cmtdata/generated-wallets/` when present, and `store.json` with the login password.
+- **Excluded:** the `restore/` staging directory and the `tor` volume, which holds only the bundled Tor daemon's consensus cache.
+- **Restore:** the password and any commitment history come back from the backup. A backup with no history does not block startup. Bitcoin must be present, archival, and synced with its wallet enabled before Jam is usable again.
 
 ## Limitations and Differences
 
@@ -171,6 +195,8 @@ The `main` volume is copied wholesale — `sdk.Backups.ofVolumes('main')`. No du
 4. **The login username is fixed at `jam`.** Only the password is configurable, and only by regenerating it.
 5. **The web UI can be up before JoinMarket is.** Read the second health check, not the first.
 6. **No riscv64 build.** x86_64 and aarch64 only.
+7. **A wallet without valid commitment history cannot send a CoinJoin.** This includes wallets from earlier releases and seed recoveries with no history. See [Initialize Commitment History](#initialize-commitment-history).
+8. **Automatically created history admits only wallets generated in that data directory.** A different recovered seed cannot use that history. Neither action can replace it, so a used wallet's history has to be restored before a wallet is generated here.
 
 ---
 
@@ -189,6 +215,7 @@ volumes:
   tor: /var/lib/tor
 file_models:
   - store.json
+  - data/cmtdata/commitments.json # presence only
 startos_managed_env_vars:
   - APP_USER
   - APP_PASSWORD
@@ -201,6 +228,8 @@ interfaces:
   ui: { type: ui, port: 80 }
 actions:
   - set-password # renames itself to "Create Password" when unset
+  - init-commitment-history # disabled once cmtdata/commitments.json exists
+  - restore-commitment-history # file upload; disabled once cmtdata/commitments.json exists
 tasks:
   - { action: set-password, severity: critical }
   - { action: autoconfig, severity: critical } # on bitcoind: pruning off, wallet enabled

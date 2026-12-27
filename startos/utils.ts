@@ -10,6 +10,7 @@ export const jmwalletdPort = 28183
 export const appUser = 'jam'
 
 export const dataDir = '/root/.joinmarket-ng'
+export const commitmentHistoryUploadDir = 'restore'
 export const torDir = '/var/lib/tor'
 export const bitcoindMountpoint = '/mnt/bitcoind'
 export const cookiePath = `${bitcoindMountpoint}/${rpcCookieName}`
